@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#14532d" />
   <title>Suite de Documentos y Utilidades</title>
+  <link rel="manifest" href="manifest.webmanifest" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
@@ -530,7 +532,6 @@
   </div>
 
   <script>
-    // --- IDIOMAS (ES / EN) ---
     const I18N = {
       es: {
         appTitle: 'Suite de Documentos y Utilidades',
@@ -673,7 +674,6 @@
       btn.classList.add('active');
     }
 
-    // --- 1. NOTA / DOCUMENTO + CONTADOR + LUPA ---
     const titleEl = document.getElementById('docTitle');
     const contentEl = document.getElementById('noteContent');
     const savedBadge = document.getElementById('savedBadge');
@@ -808,7 +808,6 @@
       showMsg('notaMsg', dict.msgWordDone);
     }
 
-    // --- 2. WORD (.docx) A PDF ---
     let extractedWordText = '';
     let wordFileName = 'archivo';
 
@@ -849,7 +848,6 @@
       showMsg('wordMsg', dict.msgPdfDone);
     }
 
-    // --- 3. IMÁGENES A PDF ---
     let imageFiles = [];
 
     function handleImages(event) {
@@ -900,7 +898,6 @@
       showMsg('imgMsg', dict.msgImgDone);
     }
 
-    // --- 4. UNIR PDFs ---
     let pdfFiles = [];
 
     function handlePDFs(event) {
@@ -950,7 +947,6 @@
       showMsg('mergeMsg', dict.msgMergeDone);
     }
 
-    // --- 5. COMPARAR TEXTOS ---
     function compareTexts() {
       const linesA = document.getElementById('textA').value.split('\n');
       const linesB = document.getElementById('textB').value.split('\n');
@@ -977,7 +973,6 @@
       document.getElementById('compareResult').innerHTML = '';
     }
 
-    // --- 6. CONTADOR DE DÍAS ---
     function parseLocalDate(val) {
       if (!val) return null;
       const [y, m, d] = val.split('-').map(Number);
@@ -1025,7 +1020,6 @@
       out.innerHTML = `<strong>${dict.lblResultDate}:</strong> ${res.toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`;
     }
 
-    // --- UTILIDADES ---
     function renderList(elId, files, moveFn, removeFn) {
       const ul = document.getElementById(elId);
       ul.innerHTML = '';
@@ -1063,6 +1057,12 @@
       return str.replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
     }
   </script>
 </body>
