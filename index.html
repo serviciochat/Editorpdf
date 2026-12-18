@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suite de Documentos y Notas por Voz</title>
+  <!-- Librerías gratuitas vía CDN para PDF y Word -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --primary: #14532d;
+      --primary-hover: #166534;
+      --accent: #0f766e;
+      --danger: #b91c1c;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.82rem;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 16px auto;
+      padding: 0 12px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel h2 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+      color: var(--primary);
+    }
+
+    .panel .desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fafafa;
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      min-height: 190px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    button.action-btn {
+      flex: 1;
+      min-width: 120px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.action-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    button.action-btn.secondary {
+      background: var(--accent);
+    }
+
+    button.action-btn.outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.action-btn.danger {
+      background: var(--danger);
+    }
+
+    .voice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .voice-status {
+      font-size: 0.85rem;
+      color: #166534;
+      font-weight: 600;
+    }
+
+    .saved-badge {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .file-drop {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      background: #fafafa;
+      margin-bottom: 12px;
+    }
+
+    .file-drop input[type="file"] {
+      width: 100%;
+      font-size: 0.85rem;
+    }
+
+    .item-list {
+      list-style: none;
+      margin: 10px 0;
+    }
+
+    .item-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+
+    .item-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .mini-btns button {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+
+    .preview-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.88rem;
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+    }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Suite de Documentos y Notas</h1>
+    <p>100% en tu navegador • Guardado automático • Sin IA</p>
+  </header>
+
+  <div class="container">
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="openTab('nota', this)">Nota / Voz</button>
+      <button class="tab-btn" onclick="openTab('word', this)">Word a PDF</button>
+      <button class="tab-btn" onclick="openTab('img', this)">Imágenes a PDF</button>
+      <button class="tab-btn" onclick="openTab('merge', this)">Unir PDFs</button>
+    </nav>
+
+    <!-- 1. NOTA / DOCUMENTO Y VOZ -->
+    <section id="tab-nota" class="panel active">
+      <h2>Nota / Documento y Dictado por Voz</h2>
+      <p class="desc">Pega un texto (ej. de WhatsApp), escribe directo o activa el micrófono. Al decir <strong>"anota"</strong> o <strong>"anot"</strong>, lo que digas se agrega y se guarda solo en tu teléfono.</p>
+
+      <div class="voice-bar">
+        <span id="voiceStatus" class="voice-status">Micrófono: Inactivo</span>
+        <button id="voiceToggleBtn" class="action-btn secondary" style="flex:0; min-width:140px;" onclick="toggleVoice()">Activar micrófono</button>
+      </div>
+
+      <input type="text" id="docTitle" placeholder="Título del documento o nota (ej. Tarea de hoy)" oninput="saveNote()" />
+      <span id="savedBadge" class="saved-badge">Guardado automático activo</span>
+      <textarea id="noteContent" placeholder="Escribe o pega tu texto aquí, o dicta diciendo: 'anota revisar pedido mañana a las 3'..." oninput="saveNote()"></textarea>
+
+      <div class="btn-row">
+        <button class="action-btn" onclick="exportNoteToPDF()">Descargar PDF</button>
+        <button class="action-btn secondary" onclick="exportNoteToWord()">Descargar Word (.doc)</button>
+        <button class="action-btn outline" onclick="copyNote()">Copiar texto</button>
+        <button class="action-btn danger" onclick="clearNote()">Limpiar</button>
+      </div>
+      <div id="notaMsg" class="msg"></div>
+    </section>
+
+    <!-- 2. WORD A PDF -->
+    <section id="tab-word" class="panel">
+      <h2>Convertir Word (.docx) a PDF</h2>
+      <p class="desc">Sube un archivo de Word (.docx). La app extrae el texto y lo convierte en un PDF descargable directamente en tu navegador.</p>
+
+      <div class="file-drop">
+        <input type="file" id="wordInput" accept=".docx" onchange="handleWordFile(event)" />
+      </div>
+
+      <div id="wordPreview" class="preview-box" style="display:none;"></div>
+
+      <div class="btn-row">
+        <button class="action-btn" onclick="convertWordToPDF()">Convertir y descargar PDF</button>
+      </div>
+      <div id="wordMsg" class="msg"></div>
+    </section>
+
+    <!-- 3. IMÁGENES A PDF -->
+    <section id="tab-img" class="panel">
+      <h2>Imágenes a PDF</h2>
+      <p class="desc">Selecciona varias imágenes, ordénalas como quieras y conviértelas en un solo archivo PDF.</p>
+
+      <div class="file-drop">
+        <input type="file" id="imgInput" accept="image/*" multiple onchange="handleImages(event)" />
+      </div>
+
+      <label style="font-size:0.84rem; font-weight:600; display:block; margin-bottom:4px;">Orientación de página:</label>
+      <select id="imgOrientation">
+        <option value="portrait">Vertical</option>
+        <option value="landscape">Horizontal</option>
+      </select>
+
+      <ul id="imgList" class="item-list"></ul>
+
+      <div class="btn-row">
+        <button class="action-btn" onclick="imagesToPDF()">Crear y descargar PDF</button>
+        <button class="action-btn outline" onclick="clearImages()">Vaciar lista</button>
+      </div>
+      <div id="imgMsg" class="msg"></div>
+    </section>
+
+    <!-- 4. UNIR PDFs -->
+    <section id="tab-merge" class="panel">
+      <h2>Unir varios PDFs</h2>
+      <p class="desc">Sube dos o más archivos PDF, acomoda el orden y únelos en un solo documento.</p>
+
+      <div class="file-drop">
+        <input type="file" id="pdfInput" accept="application/pdf" multiple onchange="handlePDFs(event)" />
+      </div>
+
+      <ul id="pdfList" class="item-list"></ul>
+
+      <div class="btn-row">
+        <button class="action-btn" onclick="mergePDFs()">Unir y descargar PDF</button>
+        <button class="action-btn outline" onclick="clearPDFs()">Vaciar lista</button>
+      </div>
+      <div id="mergeMsg" class="msg"></div>
+    </section>
+  </div>
+
+  <script>
+    // --- NAVEGACIÓN DE PESTAÑAS ---
+    function openTab(tabId, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // --- 1. NOTA / DOCUMENTO (localStorage) ---
+    const titleEl = document.getElementById('docTitle');
+    const contentEl = document.getElementById('noteContent');
+    const savedBadge = document.getElementById('savedBadge');
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTitle = localStorage.getItem('norbi_doc_title') || '';
+      const savedText = localStorage.getItem('norbi_doc_content') || '';
+      titleEl.value = savedTitle;
+      contentEl.value = savedText;
+      if (savedText) savedBadge.textContent = 'Nota recuperada de la memoria del teléfono';
+    });
+
+    function saveNote() {
+      localStorage.setItem('norbi_doc_title', titleEl.value);
+      localStorage.setItem('norbi_doc_content', contentEl.value);
+      const now = new Date();
+      savedBadge.textContent = 'Guardado automáticamente a las ' + now.toLocaleTimeString();
+    }
+
+    function copyNote() {
+      const text = contentEl.value;
+      if (!text.trim()) return showMsg('notaMsg', 'No hay texto para copiar.');
+      navigator.clipboard.writeText(text).then(() => {
+        showMsg('notaMsg', 'Texto copiado al portapapeles.');
+      }).catch(() => {
+        contentEl.select();
+        document.execCommand('copy');
+        showMsg('notaMsg', 'Texto copiado.');
+      });
+    }
+
+    function clearNote() {
+      if (!confirm('¿Seguro que deseas borrar la nota actual?')) return;
+      titleEl.value = '';
+      contentEl.value = '';
+      saveNote();
+      showMsg('notaMsg', 'Nota limpiada.');
+    }
+
+    function exportNoteToPDF() {
+      const text = contentEl.value.trim();
+      if (!text) return showMsg('notaMsg', 'Escribe o dicta algo antes de exportar.');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const title = titleEl.value.trim() || 'Documento';
+      doc.setFontSize(16);
+      doc.text(title, 15, 20);
+      doc.setFontSize(11);
+      const lines = doc.splitTextToSize(text, 180);
+      let y = 32;
+      lines.forEach(line => {
+        if (y > 280) { doc.addPage(); y = 20; }
+        doc.text(line, 15, y);
+        y += 6.5;
+      });
+      doc.save(sanitizeFilename(title) + '.pdf');
+      showMsg('notaMsg', 'PDF descargado.');
+    }
+
+    function exportNoteToWord() {
+      const text = contentEl.value.trim();
+      if (!text) return showMsg('notaMsg', 'Escribe o dicta algo antes de exportar.');
+      const title = titleEl.value.trim() || 'Documento';
+      const html = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>${escapeHtml(title)}</title></head>
+        <body><h1>${escapeHtml(title)}</h1><p>${escapeHtml(text).replace(/\n/g, '<br>')}</p></body>
+        </html>`;
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = sanitizeFilename(title) + '.doc';
+      a.click();
+      URL.revokeObjectURL(url);
+      showMsg('notaMsg', 'Archivo Word (.doc) descargado.');
+    }
+
+    // --- DICTADO POR VOZ CON COMANDO "anota" / "anot" ---
+    let recognition = null;
+    let isListening = false;
+    let manualStop = false;
+
+    function toggleVoice() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        return showMsg('notaMsg', 'Tu navegador no soporta dictado por voz. Prueba en Chrome.');
+      }
+
+      if (isListening) {
+        manualStop = true;
+        recognition.stop();
+        return;
+      }
+
+      manualStop = false;
+      recognition = new SpeechRecognition();
+      recognition.lang = 'es-ES';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        document.getElementById('voiceStatus').textContent = 'Escuchando... di "anota" + tu texto';
+        document.getElementById('voiceToggleBtn').textContent = 'Pausar micrófono';
+      };
+
+      recognition.onresult = (event) => {
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            const transcript = event.results[i][0].transcript.trim();
+            const match = transcript.match(/\banot(?:a|e|ar)?\b\s*(.*)/i);
+            if (match && match[1]) {
+              const phrase = match[1].trim();
+              if (phrase) {
+                contentEl.value += (contentEl.value ? '\n' : '') + '• ' + phrase;
+                saveNote();
+                showMsg('notaMsg', 'Anotado: "' + phrase + '"');
+              }
+            }
+          }
+        }
+      };
+
+      recognition.onerror = (e) => {
+        if (e.error !== 'no-speech') {
+          showMsg('notaMsg', 'Aviso de voz: ' + e.error);
+        }
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        if (!manualStop) {
+          // Intenta reiniciar automáticamente si el navegador la detuvo
+          try { recognition.start(); } catch (_) {
+            document.getElementById('voiceStatus').textContent = 'Micrófono: Pausado';
+            document.getElementById('voiceToggleBtn').textContent = 'Reactivar micrófono';
+          }
+        } else {
+          document.getElementById('voiceStatus').textContent = 'Micrófono: Inactivo';
+          document.getElementById('voiceToggleBtn').textContent = 'Activar micrófono';
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (err) {
+        showMsg('notaMsg', 'No se pudo iniciar el micrófono.');
+      }
+    }
+
+    // --- 2. WORD (.docx) A PDF ---
+    let extractedWordText = '';
+    let wordFileName = 'documento';
+
+    function handleWordFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      wordFileName = file.name.replace(/\.docx$/i, '');
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        mammoth.extractRawText({ arrayBuffer: e.target.result })
+          .then(result => {
+            extractedWordText = result.value.trim();
+            const prev = document.getElementById('wordPreview');
+            prev.style.display = 'block';
+            prev.textContent = extractedWordText || '(El documento no contiene texto legible)';
+            showMsg('wordMsg', 'Archivo cargado listo para convertir.');
+          })
+          .catch(() => {
+            showMsg('wordMsg', 'Error al leer el archivo .docx.');
+          });
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function convertWordToPDF() {
+      if (!extractedWordText) return showMsg('wordMsg', 'Primero sube un archivo .docx.');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(11);
+      const lines = doc.splitTextToSize(extractedWordText, 180);
+      let y = 20;
+      lines.forEach(line => {
+        if (y > 280) { doc.addPage(); y = 20; }
+        doc.text(line, 15, y);
+        y += 6.5;
+      });
+      doc.save(sanitizeFilename(wordFileName) + '.pdf');
+      showMsg('wordMsg', 'PDF generado correctamente.');
+    }
+
+    // --- 3. IMÁGENES A PDF ---
+    let imageFiles = [];
+
+    function handleImages(event) {
+      const files = Array.from(event.target.files);
+      imageFiles.push(...files);
+      renderList('imgList', imageFiles, 'moveImg', 'removeImg');
+      event.target.value = '';
+    }
+
+    function moveImg(index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= imageFiles.length) return;
+      [imageFiles[index], imageFiles[target]] = [imageFiles[target], imageFiles[index]];
+      renderList('imgList', imageFiles, 'moveImg', 'removeImg');
+    }
+
+    function removeImg(index) {
+      imageFiles.splice(index, 1);
+      renderList('imgList', imageFiles, 'moveImg', 'removeImg');
+    }
+
+    function clearImages() {
+      imageFiles = [];
+      renderList('imgList', imageFiles, 'moveImg', 'removeImg');
+    }
+
+    async function imagesToPDF() {
+      if (!imageFiles.length) return showMsg('imgMsg', 'Agrega al menos una imagen.');
+      const orientation = document.getElementById('imgOrientation').value;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation });
+
+      for (let i = 0; i < imageFiles.length; i++) {
+        const dataUrl = await readAsDataURL(imageFiles[i]);
+        const imgProps = doc.getImageProperties(dataUrl);
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const ratio = Math.min((pageWidth - 16) / imgProps.width, (pageHeight - 16) / imgProps.height);
+        const w = imgProps.width * ratio;
+        const h = imgProps.height * ratio;
+        const x = (pageWidth - w) / 2;
+        const y = (pageHeight - h) / 2;
+        if (i > 0) doc.addPage();
+        doc.addImage(dataUrl, imgProps.fileType || 'JPEG', x, y, w, h);
+      }
+
+      doc.save('imagenes_unidas.pdf');
+      showMsg('imgMsg', 'PDF con imágenes descargado.');
+    }
+
+    // --- 4. UNIR PDFs ---
+    let pdfFiles = [];
+
+    function handlePDFs(event) {
+      const files = Array.from(event.target.files);
+      pdfFiles.push(...files);
+      renderList('pdfList', pdfFiles, 'movePdf', 'removePdf');
+      event.target.value = '';
+    }
+
+    function movePdf(index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= pdfFiles.length) return;
+      [pdfFiles[index], pdfFiles[target]] = [pdfFiles[target], pdfFiles[index]];
+      renderList('pdfList', pdfFiles, 'movePdf', 'removePdf');
+    }
+
+    function removePdf(index) {
+      pdfFiles.splice(index, 1);
+      renderList('pdfList', pdfFiles, 'movePdf', 'removePdf');
+    }
+
+    function clearPDFs() {
+      pdfFiles = [];
+      renderList('pdfList', pdfFiles, 'movePdf', 'removePdf');
+    }
+
+    async function mergePDFs() {
+      if (pdfFiles.length < 2) return showMsg('mergeMsg', 'Agrega al menos 2 archivos PDF para unir.');
+      const { PDFDocument } = PDFLib;
+      const mergedPdf = await PDFDocument.create();
+
+      for (const file of pdfFiles) {
+        const bytes = await file.arrayBuffer();
+        const pdf = await PDFDocument.load(bytes);
+        const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+        copiedPages.forEach(page => mergedPdf.addPage(page));
+      }
+
+      const mergedBytes = await mergedPdf.save();
+      const blob = new Blob([mergedBytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pdfs_unidos.pdf';
+      a.click();
+      URL.revokeObjectURL(url);
+      showMsg('mergeMsg', 'PDFs unidos y descargados.');
+    }
+
+    // --- UTILIDADES ---
+    function renderList(elId, files, moveFn, removeFn) {
+      const ul = document.getElementById(elId);
+      ul.innerHTML = '';
+      files.forEach((f, i) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span class="item-name">${i + 1}. ${escapeHtml(f.name)}</span>
+          <span class="mini-btns">
+            <button onclick="${moveFn}(${i}, -1)">↑</button>
+            <button onclick="${moveFn}(${i}, 1)">↓</button>
+            <button onclick="${removeFn}(${i})">✕</button>
+          </span>`;
+        ul.appendChild(li);
+      });
+    }
+
+    function readAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showMsg(id, text) {
+      document.getElementById(id).textContent = text;
+    }
+
+    function sanitizeFilename(name) {
+      return name.replace(/[^a-z0-9áéíóúñ_-]/gi, '_').toLowerCase() || 'documento';
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
