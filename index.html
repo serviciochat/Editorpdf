@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Suite de Documentos y Notas por Voz</title>
-  <!-- Librerías gratuitas vía CDN para PDF y Word -->
+  <title>Suite de Documentos y Utilidades</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
@@ -31,7 +30,7 @@
     body {
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 40px;
+      padding-bottom: 44px;
     }
 
     header {
@@ -54,28 +53,33 @@
     }
 
     .container {
-      max-width: 720px;
-      margin: 16px auto;
+      max-width: 780px;
+      margin: 14px auto;
       padding: 0 12px;
     }
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .tabs {
+        grid-template-columns: repeat(6, 1fr);
+      }
     }
 
     .tab-btn {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 6px;
-      font-size: 0.78rem;
+      padding: 9px 6px;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--text);
       cursor: pointer;
-      transition: all 0.2s;
       text-align: center;
     }
 
@@ -107,34 +111,83 @@
     .panel .desc {
       font-size: 0.85rem;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       line-height: 1.4;
     }
 
     input[type="text"],
+    input[type="number"],
+    input[type="date"],
     textarea,
     select {
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px 12px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       color: var(--text);
       background: #fafafa;
       margin-bottom: 10px;
     }
 
     textarea {
-      min-height: 190px;
+      min-height: 180px;
       resize: vertical;
       line-height: 1.5;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-bar input {
+      flex: 1;
+      min-width: 180px;
+      margin-bottom: 0;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stats-row strong {
+      color: var(--primary);
+    }
+
+    .highlight-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .highlight-box mark {
+      background: #fef08a;
+      color: #111827;
+      padding: 1px 2px;
+      border-radius: 3px;
     }
 
     .btn-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     button.action-btn {
@@ -144,8 +197,8 @@
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 11px 14px;
-      font-size: 0.9rem;
+      padding: 10px 12px;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -168,36 +221,10 @@
       background: var(--danger);
     }
 
-    .voice-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .voice-status {
-      font-size: 0.85rem;
-      color: #166534;
-      font-weight: 600;
-    }
-
-    .saved-badge {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-      display: block;
-    }
-
     .file-drop {
       border: 2px dashed var(--border);
       border-radius: 10px;
-      padding: 18px;
+      padding: 16px;
       text-align: center;
       background: #fafafa;
       margin-bottom: 12px;
@@ -255,6 +282,63 @@
       margin-bottom: 10px;
     }
 
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .compare-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .diff-line {
+      padding: 6px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 0.86rem;
+      white-space: pre-wrap;
+    }
+
+    .diff-same {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .diff-del {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .diff-add {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .date-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .date-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .result-card {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 10px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
     .msg {
       margin-top: 10px;
       font-size: 0.84rem;
@@ -266,31 +350,39 @@
 <body>
 
   <header>
-    <h1>Suite de Documentos y Notas</h1>
-    <p>100% en tu navegador • Guardado automático • Sin IA</p>
+    <h1>Suite de Documentos y Utilidades</h1>
+    <p>100% local • Guardado automático • Sin audio</p>
   </header>
 
   <div class="container">
     <nav class="tabs">
-      <button class="tab-btn active" onclick="openTab('nota', this)">Nota / Voz</button>
+      <button class="tab-btn active" onclick="openTab('nota', this)">Nota / PDF</button>
       <button class="tab-btn" onclick="openTab('word', this)">Word a PDF</button>
       <button class="tab-btn" onclick="openTab('img', this)">Imágenes a PDF</button>
       <button class="tab-btn" onclick="openTab('merge', this)">Unir PDFs</button>
+      <button class="tab-btn" onclick="openTab('compare', this)">Comparar</button>
+      <button class="tab-btn" onclick="openTab('days', this)">Días</button>
     </nav>
 
-    <!-- 1. NOTA / DOCUMENTO Y VOZ -->
+    <!-- 1. NOTA / DOCUMENTO (SIN AUDIO) -->
     <section id="tab-nota" class="panel active">
-      <h2>Nota / Documento y Dictado por Voz</h2>
-      <p class="desc">Pega un texto (ej. de WhatsApp), escribe directo o activa el micrófono. Al decir <strong>"anota"</strong> o <strong>"anot"</strong>, lo que digas se agrega y se guarda solo en tu teléfono.</p>
+      <h2>Nota / Documento</h2>
+      <p class="desc">Escribe o pega un texto (ej. de WhatsApp). Se guarda solo en tu teléfono, cuenta palabras y te permite buscar frases con la lupa.</p>
 
-      <div class="voice-bar">
-        <span id="voiceStatus" class="voice-status">Micrófono: Inactivo</span>
-        <button id="voiceToggleBtn" class="action-btn secondary" style="flex:0; min-width:140px;" onclick="toggleVoice()">Activar micrófono</button>
+      <input type="text" id="docTitle" placeholder="Título del documento (ej. Tarea de hoy)" oninput="saveNote()" />
+
+      <div class="search-bar">
+        <input type="text" id="searchQuery" placeholder="🔍 Buscar palabra o frase en el texto..." oninput="runSearch()" />
+        <button class="action-btn outline" style="flex:0; min-width:auto;" onclick="clearSearch()">Limpiar lupa</button>
       </div>
 
-      <input type="text" id="docTitle" placeholder="Título del documento o nota (ej. Tarea de hoy)" oninput="saveNote()" />
-      <span id="savedBadge" class="saved-badge">Guardado automático activo</span>
-      <textarea id="noteContent" placeholder="Escribe o pega tu texto aquí, o dicta diciendo: 'anota revisar pedido mañana a las 3'..." oninput="saveNote()"></textarea>
+      <div class="stats-row">
+        <span id="savedBadge">Guardado automático activo</span>
+        <span>Palabras: <strong id="wordCount">0</strong> • Caracteres: <strong id="charCount">0</strong> • <strong id="matchCount">0 coincidencias</strong></span>
+      </div>
+
+      <textarea id="noteContent" placeholder="Escribe o pega tu texto aquí..." oninput="onNoteInput()"></textarea>
+      <div id="searchHighlight" class="highlight-box"></div>
 
       <div class="btn-row">
         <button class="action-btn" onclick="exportNoteToPDF()">Descargar PDF</button>
@@ -304,7 +396,7 @@
     <!-- 2. WORD A PDF -->
     <section id="tab-word" class="panel">
       <h2>Convertir Word (.docx) a PDF</h2>
-      <p class="desc">Sube un archivo de Word (.docx). La app extrae el texto y lo convierte en un PDF descargable directamente en tu navegador.</p>
+      <p class="desc">Sube un archivo de Word (.docx). La app extrae el texto y lo convierte en un PDF descargable.</p>
 
       <div class="file-drop">
         <input type="file" id="wordInput" accept=".docx" onchange="handleWordFile(event)" />
@@ -359,10 +451,67 @@
       </div>
       <div id="mergeMsg" class="msg"></div>
     </section>
+
+    <!-- 5. COMPARAR TEXTOS -->
+    <section id="tab-compare" class="panel">
+      <h2>Comparar dos textos</h2>
+      <p class="desc">Pega el Texto A y el Texto B para ver qué líneas se eliminaron (rojo), agregaron (verde) o coinciden.</p>
+
+      <div class="compare-grid">
+        <div>
+          <label style="font-size:0.84rem; font-weight:600; display:block; margin-bottom:4px;">Texto A (original)</label>
+          <textarea id="textA" placeholder="Pega aquí el primer texto..."></textarea>
+        </div>
+        <div>
+          <label style="font-size:0.84rem; font-weight:600; display:block; margin-bottom:4px;">Texto B (comparar)</label>
+          <textarea id="textB" placeholder="Pega aquí el segundo texto..."></textarea>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="action-btn" onclick="compareTexts()">Mostrar diferencias</button>
+        <button class="action-btn outline" onclick="clearCompare()">Limpiar</button>
+      </div>
+
+      <div id="compareResult" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- 6. CONTADOR DE DÍAS -->
+    <section id="tab-days" class="panel">
+      <h2>Contador de días de calendario</h2>
+      <p class="desc">Calcula cuántos días hay entre dos fechas o suma/resta días a una fecha.</p>
+
+      <div class="date-grid">
+        <div>
+          <label style="font-size:0.84rem; font-weight:600; display:block; margin-bottom:4px;">Fecha inicio</label>
+          <input type="date" id="dateStart" onchange="calcDateDiff()" />
+        </div>
+        <div>
+          <label style="font-size:0.84rem; font-weight:600; display:block; margin-bottom:4px;">Fecha fin</label>
+          <input type="date" id="dateEnd" onchange="calcDateDiff()" />
+        </div>
+      </div>
+
+      <div id="dateDiffResult" class="result-card">Selecciona dos fechas para calcular la diferencia.</div>
+
+      <hr style="margin:16px 0; border:none; border-top:1px solid var(--border);" />
+
+      <h3 style="font-size:0.95rem; color:var(--primary); margin-bottom:8px;">Sumar o restar días</h3>
+      <div class="date-grid">
+        <div>
+          <label style="font-size:0.84rem; font-weight:600; display:block; margin-bottom:4px;">Fecha base</label>
+          <input type="date" id="dateBase" onchange="calcAddDays()" />
+        </div>
+        <div>
+          <label style="font-size:0.84rem; font-weight:600; display:block; margin-bottom:4px;">Días (usa negativos para restar)</label>
+          <input type="number" id="daysOffset" value="30" oninput="calcAddDays()" />
+        </div>
+      </div>
+      <div id="addDaysResult" class="result-card">Resultado aquí.</div>
+    </section>
   </div>
 
   <script>
-    // --- NAVEGACIÓN DE PESTAÑAS ---
     function openTab(tabId, btn) {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -370,31 +519,75 @@
       btn.classList.add('active');
     }
 
-    // --- 1. NOTA / DOCUMENTO (localStorage) ---
+    // --- 1. NOTA / DOCUMENTO + CONTADOR + LUPA ---
     const titleEl = document.getElementById('docTitle');
     const contentEl = document.getElementById('noteContent');
     const savedBadge = document.getElementById('savedBadge');
 
     window.addEventListener('DOMContentLoaded', () => {
-      const savedTitle = localStorage.getItem('norbi_doc_title') || '';
-      const savedText = localStorage.getItem('norbi_doc_content') || '';
-      titleEl.value = savedTitle;
-      contentEl.value = savedText;
-      if (savedText) savedBadge.textContent = 'Nota recuperada de la memoria del teléfono';
+      titleEl.value = localStorage.getItem('norbi_doc_title') || '';
+      contentEl.value = localStorage.getItem('norbi_doc_content') || '';
+      updateWordStats();
+      if (contentEl.value) savedBadge.textContent = 'Nota recuperada de la memoria';
     });
+
+    function onNoteInput() {
+      saveNote();
+      updateWordStats();
+      if (document.getElementById('searchQuery').value.trim()) {
+        runSearch();
+      }
+    }
 
     function saveNote() {
       localStorage.setItem('norbi_doc_title', titleEl.value);
       localStorage.setItem('norbi_doc_content', contentEl.value);
-      const now = new Date();
-      savedBadge.textContent = 'Guardado automáticamente a las ' + now.toLocaleTimeString();
+      savedBadge.textContent = 'Guardado automático a las ' + new Date().toLocaleTimeString();
+    }
+
+    function updateWordStats() {
+      const text = contentEl.value;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      document.getElementById('wordCount').textContent = words;
+      document.getElementById('charCount').textContent = text.length;
+    }
+
+    function runSearch() {
+      const q = document.getElementById('searchQuery').value;
+      const box = document.getElementById('searchHighlight');
+      const matchEl = document.getElementById('matchCount');
+      const text = contentEl.value;
+
+      if (!q.trim()) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        matchEl.textContent = '0 coincidencias';
+        return;
+      }
+
+      const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escapedQ, 'gi');
+      const matches = text.match(regex);
+      const count = matches ? matches.length : 0;
+      matchEl.textContent = count + (count === 1 ? ' coincidencia' : ' coincidencias');
+
+      box.style.display = 'block';
+      box.innerHTML = escapeHtml(text).replace(
+        new RegExp(escapeHtml(escapedQ), 'gi'),
+        m => `<mark>${m}</mark>`
+      );
+    }
+
+    function clearSearch() {
+      document.getElementById('searchQuery').value = '';
+      runSearch();
     }
 
     function copyNote() {
       const text = contentEl.value;
       if (!text.trim()) return showMsg('notaMsg', 'No hay texto para copiar.');
       navigator.clipboard.writeText(text).then(() => {
-        showMsg('notaMsg', 'Texto copiado al portapapeles.');
+        showMsg('notaMsg', 'Texto copiado.');
       }).catch(() => {
         contentEl.select();
         document.execCommand('copy');
@@ -407,12 +600,14 @@
       titleEl.value = '';
       contentEl.value = '';
       saveNote();
+      updateWordStats();
+      clearSearch();
       showMsg('notaMsg', 'Nota limpiada.');
     }
 
     function exportNoteToPDF() {
       const text = contentEl.value.trim();
-      if (!text) return showMsg('notaMsg', 'Escribe o dicta algo antes de exportar.');
+      if (!text) return showMsg('notaMsg', 'Escribe algo antes de exportar.');
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
       const title = titleEl.value.trim() || 'Documento';
@@ -432,7 +627,7 @@
 
     function exportNoteToWord() {
       const text = contentEl.value.trim();
-      if (!text) return showMsg('notaMsg', 'Escribe o dicta algo antes de exportar.');
+      if (!text) return showMsg('notaMsg', 'Escribe algo antes de exportar.');
       const title = titleEl.value.trim() || 'Documento';
       const html = `
         <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
@@ -447,79 +642,6 @@
       a.click();
       URL.revokeObjectURL(url);
       showMsg('notaMsg', 'Archivo Word (.doc) descargado.');
-    }
-
-    // --- DICTADO POR VOZ CON COMANDO "anota" / "anot" ---
-    let recognition = null;
-    let isListening = false;
-    let manualStop = false;
-
-    function toggleVoice() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        return showMsg('notaMsg', 'Tu navegador no soporta dictado por voz. Prueba en Chrome.');
-      }
-
-      if (isListening) {
-        manualStop = true;
-        recognition.stop();
-        return;
-      }
-
-      manualStop = false;
-      recognition = new SpeechRecognition();
-      recognition.lang = 'es-ES';
-      recognition.continuous = true;
-      recognition.interimResults = false;
-
-      recognition.onstart = () => {
-        isListening = true;
-        document.getElementById('voiceStatus').textContent = 'Escuchando... di "anota" + tu texto';
-        document.getElementById('voiceToggleBtn').textContent = 'Pausar micrófono';
-      };
-
-      recognition.onresult = (event) => {
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) {
-            const transcript = event.results[i][0].transcript.trim();
-            const match = transcript.match(/\banot(?:a|e|ar)?\b\s*(.*)/i);
-            if (match && match[1]) {
-              const phrase = match[1].trim();
-              if (phrase) {
-                contentEl.value += (contentEl.value ? '\n' : '') + '• ' + phrase;
-                saveNote();
-                showMsg('notaMsg', 'Anotado: "' + phrase + '"');
-              }
-            }
-          }
-        }
-      };
-
-      recognition.onerror = (e) => {
-        if (e.error !== 'no-speech') {
-          showMsg('notaMsg', 'Aviso de voz: ' + e.error);
-        }
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        if (!manualStop) {
-          // Intenta reiniciar automáticamente si el navegador la detuvo
-          try { recognition.start(); } catch (_) {
-            document.getElementById('voiceStatus').textContent = 'Micrófono: Pausado';
-            document.getElementById('voiceToggleBtn').textContent = 'Reactivar micrófono';
-          }
-        } else {
-          document.getElementById('voiceStatus').textContent = 'Micrófono: Inactivo';
-          document.getElementById('voiceToggleBtn').textContent = 'Activar micrófono';
-        }
-      };
-
-      try {
-        recognition.start();
-      } catch (err) {
-        showMsg('notaMsg', 'No se pudo iniciar el micrófono.');
-      }
     }
 
     // --- 2. WORD (.docx) A PDF ---
@@ -540,9 +662,7 @@
             prev.textContent = extractedWordText || '(El documento no contiene texto legible)';
             showMsg('wordMsg', 'Archivo cargado listo para convertir.');
           })
-          .catch(() => {
-            showMsg('wordMsg', 'Error al leer el archivo .docx.');
-          });
+          .catch(() => showMsg('wordMsg', 'Error al leer el archivo .docx.'));
       };
       reader.readAsArrayBuffer(file);
     }
@@ -567,8 +687,7 @@
     let imageFiles = [];
 
     function handleImages(event) {
-      const files = Array.from(event.target.files);
-      imageFiles.push(...files);
+      imageFiles.push(...Array.from(event.target.files));
       renderList('imgList', imageFiles, 'moveImg', 'removeImg');
       event.target.value = '';
     }
@@ -618,8 +737,7 @@
     let pdfFiles = [];
 
     function handlePDFs(event) {
-      const files = Array.from(event.target.files);
-      pdfFiles.push(...files);
+      pdfFiles.push(...Array.from(event.target.files));
       renderList('pdfList', pdfFiles, 'movePdf', 'removePdf');
       event.target.value = '';
     }
@@ -642,7 +760,7 @@
     }
 
     async function mergePDFs() {
-      if (pdfFiles.length < 2) return showMsg('mergeMsg', 'Agrega al menos 2 archivos PDF para unir.');
+      if (pdfFiles.length < 2) return showMsg('mergeMsg', 'Agrega al menos 2 PDFs para unir.');
       const { PDFDocument } = PDFLib;
       const mergedPdf = await PDFDocument.create();
 
@@ -662,6 +780,78 @@
       a.click();
       URL.revokeObjectURL(url);
       showMsg('mergeMsg', 'PDFs unidos y descargados.');
+    }
+
+    // --- 5. COMPARAR TEXTOS ---
+    function compareTexts() {
+      const linesA = document.getElementById('textA').value.split('\n');
+      const linesB = document.getElementById('textB').value.split('\n');
+      const maxLen = Math.max(linesA.length, linesB.length);
+      const out = document.getElementById('compareResult');
+      let html = '';
+
+      for (let i = 0; i < maxLen; i++) {
+        const a = linesA[i];
+        const b = linesB[i];
+        if (a === b) {
+          html += `<div class="diff-line diff-same">= ${escapeHtml(a || '')}</div>`;
+        } else {
+          if (a !== undefined) html += `<div class="diff-line diff-del">- A: ${escapeHtml(a)}</div>`;
+          if (b !== undefined) html += `<div class="diff-line diff-add">+ B: ${escapeHtml(b)}</div>`;
+        }
+      }
+      out.innerHTML = html || '<div class="diff-line diff-same">Sin diferencias.</div>';
+    }
+
+    function clearCompare() {
+      document.getElementById('textA').value = '';
+      document.getElementById('textB').value = '';
+      document.getElementById('compareResult').innerHTML = '';
+    }
+
+    // --- 6. CONTADOR DE DÍAS ---
+    function parseLocalDate(val) {
+      if (!val) return null;
+      const [y, m, d] = val.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function calcDateDiff() {
+      const d1 = parseLocalDate(document.getElementById('dateStart').value);
+      const d2 = parseLocalDate(document.getElementById('dateEnd').value);
+      const out = document.getElementById('dateDiffResult');
+      if (!d1 || !d2) return;
+
+      const msPerDay = 86400000;
+      const diffDays = Math.round((d2 - d1) / msPerDay);
+      const absDays = Math.abs(diffDays);
+      const weeks = (absDays / 7).toFixed(1);
+
+      let businessDays = 0;
+      const step = diffDays >= 0 ? 1 : -1;
+      const cur = new Date(d1);
+      for (let i = 0; i < absDays; i++) {
+        cur.setDate(cur.getDate() + step);
+        const day = cur.getDay();
+        if (day !== 0 && day !== 6) businessDays++;
+      }
+
+      out.innerHTML = `
+        <strong>Diferencia:</strong> ${diffDays} días (${absDays} días absolutos)<br>
+        <strong>Semanas aprox.:</strong> ${weeks} semanas<br>
+        <strong>Días hábiles (lun-vie):</strong> ${businessDays} días
+      `;
+    }
+
+    function calcAddDays() {
+      const base = parseLocalDate(document.getElementById('dateBase').value);
+      const offset = parseInt(document.getElementById('daysOffset').value, 10);
+      const out = document.getElementById('addDaysResult');
+      if (!base || Number.isNaN(offset)) return;
+
+      const res = new Date(base);
+      res.setDate(res.getDate() + offset);
+      out.innerHTML = `<strong>Fecha resultante:</strong> ${res.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`;
     }
 
     // --- UTILIDADES ---
