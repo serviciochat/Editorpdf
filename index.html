@@ -9,6 +9,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -351,6 +353,8 @@
       line-height: 1.5;
     }
 
+
+    .auth-card{max-width:420px;margin:28px auto;padding:20px;background:#fff;border:1px solid var(--border);border-radius:12px}.auth-card h2{color:var(--primary);margin-bottom:8px}.auth-card p{color:var(--muted);font-size:.9rem;line-height:1.45;margin-bottom:14px}.auth-card input{width:100%;border:1px solid var(--border);border-radius:8px;padding:11px 12px;margin-bottom:10px;font-size:.95rem}.auth-error{color:var(--danger);font-size:.85rem;margin-top:10px;min-height:1.2em}.account-bar{max-width:780px;margin:10px auto 0;padding:0 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.82rem;color:var(--muted)}.account-bar button{border:1px solid var(--border);background:#fff;color:var(--text);border-radius:7px;padding:6px 10px}
     .msg {
       margin-top: 10px;
       font-size: 0.84rem;
@@ -374,7 +378,10 @@
     </div>
   </header>
 
-  <div class="container">
+
+  <section id="authPanel" class="auth-card" style="display:none"><h2>Iniciar sesión / Sign in</h2><p>Accede con el correo y la contraseña que te proporcionó el administrador.</p><form id="loginForm"><input id="loginEmail" type="email" autocomplete="username" placeholder="Correo electrónico / Email" required><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Contraseña / Password" required><button class="action-btn" type="submit" style="width:100%">Entrar / Sign in</button></form><div id="authError" class="auth-error" role="alert"></div></section>
+  <div id="accountBar" class="account-bar" style="display:none"><span id="accountEmail"></span><button type="button" onclick="signOutUser()">Cerrar sesión / Sign out</button></div>
+  <div class="container" id="appContainer" style="display:none">
     <nav class="tabs">
       <button class="tab-btn active" onclick="openTab('nota', this)" data-i18n="tabNota">Nota / PDF</button>
       <button class="tab-btn" onclick="openTab('word', this)" data-i18n="tabWord">Word a PDF</button>
@@ -643,7 +650,49 @@
       }
     };
 
-    let currentLang = localStorage.getItem('norbi_lang') || 'es';
+    const firebaseConfig={apiKey:"AIzaSyAbAIiCgPjQF5Oh7xzq57v83YQP9VwDv8",authDomain:"editorpdf-fcf52.firebaseapp.com",projectId:"editorpdf-fcf52",storageBucket:"editorpdf-fcf52.firebasestorage.app",messagingSenderId:"298411575504",appId:"1:298411575504:web:630a5ff91b9ec091b7b6d5"};
+    firebase.initializeApp(firebaseConfig);
+    const auth=firebase.auth();
+    let currentUser=null;
+    function showAuthError(message){document.getElementById('authError').textContent=message;}
+    async function signOutUser(){await auth.signOut();}
+    document.getElementById('loginForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const email=document.getElementById('loginEmail').value.trim();
+      const password=document.getElementById('loginPassword').value;
+      showAuthError('');
+      try{await auth.signInWithEmailAndPassword(email,password);}
+      catch(error){
+        const messages={
+          'auth/invalid-email':'Correo no válido / Invalid email',
+          'auth/user-disabled':'Cuenta deshabilitada / Account disabled',
+          'auth/user-not-found':'Cuenta no encontrada / Account not found',
+          'auth/wrong-password':'Contraseña incorrecta / Incorrect password',
+          'auth/invalid-credential':'Correo o contraseña incorrectos / Invalid credentials',
+          'auth/too-many-requests':'Demasiados intentos / Too many attempts',
+          'auth/operation-not-allowed':'Activa Email/Password en Firebase / Enable Email/Password in Firebase'
+        };
+        showAuthError(messages[error.code]||'No se pudo iniciar sesión / Sign-in failed');
+      }
+    });
+    auth.onAuthStateChanged(user=>{
+      currentUser=user||null;
+      document.getElementById('authPanel').style.display=user?'none':'block';
+      document.getElementById('accountBar').style.display=user?'flex':'none';
+      document.getElementById('appContainer').style.display=user?'block':'none';
+      document.getElementById('accountEmail').textContent=user?user.email:'';
+      if(user){
+        titleEl.value=localStorage.getItem('norbi_doc_title')||'';
+        contentEl.value=localStorage.getItem('norbi_doc_content')||'';
+        setLang(currentLang);
+        updateWordStats();
+        if(contentEl.value)savedBadge.textContent=I18N[currentLang].savedRecovered;
+      }else{
+        titleEl.value='';
+        contentEl.value='';
+      }
+    });
+    let currentLang=localStorage.getItem('norbi_lang')||'es';
 
     function setLang(lang) {
       currentLang = lang;
@@ -677,14 +726,6 @@
     const titleEl = document.getElementById('docTitle');
     const contentEl = document.getElementById('noteContent');
     const savedBadge = document.getElementById('savedBadge');
-
-    window.addEventListener('DOMContentLoaded', () => {
-      titleEl.value = localStorage.getItem('norbi_doc_title') || '';
-      contentEl.value = localStorage.getItem('norbi_doc_content') || '';
-      setLang(currentLang);
-      updateWordStats();
-      if (contentEl.value) savedBadge.textContent = I18N[currentLang].savedRecovered;
-    });
 
     function onNoteInput() {
       saveNote();
