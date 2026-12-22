@@ -675,8 +675,11 @@
         await initializeUserApp(user,token);
         if(token===noteLoadToken&&currentUser&&currentUser.uid===user.uid)document.getElementById('appContainer').style.display='block';
       }catch(error){
-        if(token===noteLoadToken)showAuthError('No se pudieron cargar tus datos. Revisa las reglas de Firestore / Could not load your data. Check Firestore rules.');
         console.error('Firestore load error:',error);
+        if(token===noteLoadToken){
+          await auth.signOut();
+          showAuthError('No se pudieron cargar tus datos. Revisa que las reglas de Firestore estén publicadas / Could not load your data. Check that Firestore rules are published.');
+        }
       }
     });
     let currentLang=localStorage.getItem('norbi_lang')||'es';
