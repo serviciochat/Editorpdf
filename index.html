@@ -679,7 +679,7 @@
           'auth/too-many-requests':'Demasiados intentos / Too many attempts',
           'auth/operation-not-allowed':'Activa Email/Password en Firebase / Enable Email/Password in Firebase'
         };
-        showAuthError(messages[error.code]||'No se pudo iniciar sesión / Sign-in failed');
+        showAuthError(messages[error.code]||('Error de acceso: '+(error.code||error.message||'desconocido')));
       }
     });
     if (auth) auth.onAuthStateChanged(user=>{
