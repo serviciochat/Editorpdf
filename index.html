@@ -357,10 +357,32 @@
       color: var(--primary);
       font-weight: 600;
     }
+  
+    .auth-screen { max-width: 420px; margin: 9vh auto; padding: 22px; background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 4px 18px rgba(0,0,0,.08); }
+    .auth-screen h2 { color: var(--primary); margin-bottom: 8px; font-size: 1.25rem; }
+    .auth-screen p { color: var(--muted); font-size: .9rem; line-height: 1.45; margin-bottom: 16px; }
+    .auth-screen input { width: 100%; padding: 12px; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; }
+    .auth-screen button { width: 100%; margin: 5px 0; padding: 12px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 700; font-size: .95rem; cursor: pointer; }
+    .auth-screen button.secondary { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+    #authMessage { min-height: 20px; margin-top: 8px; font-size: .85rem; color: var(--danger); overflow-wrap: anywhere; }
+    #btnLogout { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.55); border-radius: 6px; padding: 5px 9px; font-size: .78rem; font-weight: 700; cursor: pointer; }
+    @media (max-width: 480px) { .auth-screen { margin: 7vh 14px; } }
+
   </style>
 </head>
 <body>
-
+  <section id="authScreen" class="auth-screen" style="display:none;">
+    <h2>Editor PDF</h2>
+    <p>Inicia sesión con el correo y la contraseña que te proporcionó el administrador.</p>
+    <form id="loginForm">
+      <input id="loginEmail" type="email" autocomplete="username" placeholder="Correo electrónico" required />
+      <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Contraseña" required />
+      <button id="loginButton" type="submit">Iniciar sesión</button>
+    </form>
+    <button id="resetPasswordButton" class="secondary" type="button">Recuperar contraseña</button>
+    <div id="authMessage" role="status" aria-live="polite"></div>
+  </section>
+  <div id="appShell" style="display:none;">
   <header>
     <div class="header-inner">
       <div>
@@ -371,6 +393,7 @@
         <button id="btnEs" class="lang-btn active" onclick="setLang('es')">ES</button>
         <button id="btnEn" class="lang-btn" onclick="setLang('en')">EN</button>
       </div>
+      <button id="btnLogout" type="button">Cerrar sesión</button>
     </div>
   </header>
 
@@ -643,6 +666,25 @@
       }
     };
 
+
+    let activeEditorUserId = null;
+    function editorStorageKey(key) { return 'editorpdf:' + activeEditorUserId + ':' + key; }
+    function localGet(key) { return activeEditorUserId ? localStorage.getItem(editorStorageKey(key)) : null; }
+    function localSet(key, value) { if (activeEditorUserId) localStorage.setItem(editorStorageKey(key), value); }
+    window.setEditorUser = function(uid) {
+      activeEditorUserId = uid;
+      if (uid) {
+        ['norbi_doc_title', 'norbi_doc_content'].forEach(key => {
+          const scopedKey = editorStorageKey(key);
+          const legacyValue = localStorage.getItem(key);
+          if (localStorage.getItem(scopedKey) === null && legacyValue !== null) {
+            localStorage.setItem(scopedKey, legacyValue);
+            localStorage.removeItem(key);
+          }
+        });
+      }
+    };
+
     let currentLang = localStorage.getItem('norbi_lang') || 'es';
 
     function setLang(lang) {
@@ -678,13 +720,13 @@
     const contentEl = document.getElementById('noteContent');
     const savedBadge = document.getElementById('savedBadge');
 
-    window.addEventListener('DOMContentLoaded', () => {
-      titleEl.value = localStorage.getItem('norbi_doc_title') || '';
-      contentEl.value = localStorage.getItem('norbi_doc_content') || '';
+    window.initializeEditorForUser = function() {
+      titleEl.value = localGet('norbi_doc_title') || '';
+      contentEl.value = localGet('norbi_doc_content') || '';
       setLang(currentLang);
       updateWordStats();
       if (contentEl.value) savedBadge.textContent = I18N[currentLang].savedRecovered;
-    });
+    };
 
     function onNoteInput() {
       saveNote();
@@ -693,8 +735,8 @@
     }
 
     function saveNote() {
-      localStorage.setItem('norbi_doc_title', titleEl.value);
-      localStorage.setItem('norbi_doc_content', contentEl.value);
+      localSet('norbi_doc_title', titleEl.value);
+      localSet('norbi_doc_content', contentEl.value);
       savedBadge.textContent = I18N[currentLang].savedAt + new Date().toLocaleTimeString();
     }
 
@@ -796,7 +838,85 @@
       const html = `
         <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
         <head><meta charset='utf-8'></head>
-        <body>${titleHtml}<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p></body>
+        <body>${titleHtml}<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    const firebaseConfig = {
+  apiKey: "AIzaSyCi6LzkzxjM_BOPu_J_xwJNIGVh6BkKPQ0",
+  authDomain: "editor-pdf-91742.firebaseapp.com",
+  projectId: "editor-pdf-91742",
+  storageBucket: "editor-pdf-91742.firebasestorage.app",
+  messagingSenderId: "123311924977",
+  appId: "1:123311924977:web:6a3b8bbbdfd9b185aa2b50"
+};
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const authScreen = document.getElementById('authScreen');
+    const appShell = document.getElementById('appShell');
+    const loginForm = document.getElementById('loginForm');
+    const authMessage = document.getElementById('authMessage');
+    const loginButton = document.getElementById('loginButton');
+
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        window.setEditorUser(user.uid);
+        window.initializeEditorForUser();
+        authMessage.textContent = '';
+        authScreen.style.display = 'none';
+        appShell.style.display = 'block';
+      } else {
+        window.setEditorUser(null);
+        appShell.style.display = 'none';
+        authScreen.style.display = 'block';
+      }
+    });
+
+    loginForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      authMessage.style.color = 'var(--danger)';
+      authMessage.textContent = '';
+      loginButton.disabled = true;
+      loginButton.textContent = 'Verificando...';
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
+      } catch (error) {
+        const messages = {
+          'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+          'auth/user-disabled': 'Esta cuenta está desactivada. Contacta al administrador.',
+          'auth/too-many-requests': 'Demasiados intentos. Espera un momento y vuelve a intentarlo.',
+          'auth/network-request-failed': 'No hay conexión. Comprueba Internet e inténtalo de nuevo.'
+        };
+        authMessage.textContent = messages[error.code] || 'No se pudo iniciar sesión. Revisa los datos e inténtalo otra vez.';
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = 'Iniciar sesión';
+      }
+    });
+
+    document.getElementById('resetPasswordButton').addEventListener('click', async () => {
+      const email = document.getElementById('loginEmail').value.trim();
+      if (!email) {
+        authMessage.textContent = 'Escribe tu correo electrónico primero.';
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        authMessage.style.color = 'var(--primary)';
+        authMessage.textContent = 'Si la cuenta existe, recibirás un correo para restablecer la contraseña.';
+      } catch {
+        authMessage.style.color = 'var(--danger)';
+        authMessage.textContent = 'No se pudo enviar el correo. Comprueba la dirección e inténtalo de nuevo.';
+      }
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', async () => {
+      await signOut(auth);
+    });
+  </script>
+
+</body>
         </html>`;
       const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
       const url = URL.createObjectURL(blob);
