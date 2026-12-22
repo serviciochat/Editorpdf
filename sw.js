@@ -1,4 +1,4 @@
-const CACHE_NAME = 'editorpdf-offline-v4';
+const CACHE_NAME = 'editorpdf-offline-v5';
 const LOCAL_ASSETS = [
   './',
   './index.html',
@@ -11,8 +11,7 @@ const CDN_ASSETS = [
   'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',
   'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
-  'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
-  'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js'
 ];
 
 self.addEventListener('install', (event) => {
