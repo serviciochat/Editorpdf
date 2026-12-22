@@ -11,6 +11,7 @@
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -651,12 +652,33 @@
     };
 
         const firebaseConfig={apiKey:"AIzaSyAbAIiCgPjQF5Oh7xzq57v83YQP9VwDv8",authDomain:"editorpdf-fcf52.firebaseapp.com",projectId:"editorpdf-fcf52",storageBucket:"editorpdf-fcf52.firebasestorage.app",messagingSenderId:"298411575504",appId:"1:298411575504:web:630a5ff91b9ec091b7b6d5"};
-    firebase.initializeApp(firebaseConfig); const auth=firebase.auth(); let currentUser=null; let appInitialized=false;
+    firebase.initializeApp(firebaseConfig);
+    const auth=firebase.auth();
+    const db=firebase.firestore();
+    let currentUser=null;
+    let noteSaveTimer=null;
+    let noteLoadToken=0;
     function userStorageKey(key){if(!currentUser)throw new Error('No active session');return 'editorpdf_'+currentUser.uid+'_'+key;}
+    function userNoteRef(uid){return db.collection('users').doc(uid).collection('private').doc('note');}
     function showAuthError(message){document.getElementById('authError').textContent=message;}
-    async function signOutUser(){await auth.signOut();}
-    document.getElementById('loginForm').addEventListener('submit',async event=>{event.preventDefault();const email=document.getElementById('loginEmail').value.trim();const password=document.getElementById('loginPassword').value;showAuthError('');try{await auth.signInWithEmailAndPassword(email,password);}catch(error){const m={'auth/invalid-email':'Correo no válido / Invalid email','auth/user-disabled':'Cuenta deshabilitada / Account disabled','auth/user-not-found':'Cuenta no encontrada / Account not found','auth/wrong-password':'Contraseña incorrecta / Incorrect password','auth/invalid-credential':'Correo o contraseña incorrectos / Invalid credentials','auth/too-many-requests':'Demasiados intentos / Too many attempts'};showAuthError(m[error.code]||'No se pudo iniciar sesión / Sign-in failed');}});
-    auth.onAuthStateChanged(user=>{currentUser=user||null;document.getElementById('authPanel').style.display=user?'none':'block';document.getElementById('accountBar').style.display=user?'flex':'none';document.getElementById('appContainer').style.display=user?'block':'none';document.getElementById('accountEmail').textContent=user?user.email:'';if(user&&!appInitialized){appInitialized=true;initializeUserApp();}if(!user)appInitialized=false;});
+    async function signOutUser(){if(noteSaveTimer){clearTimeout(noteSaveTimer);noteSaveTimer=null;}await auth.signOut();}
+    document.getElementById('loginForm').addEventListener('submit',async event=>{event.preventDefault();const email=document.getElementById('loginEmail').value.trim();const password=document.getElementById('loginPassword').value;showAuthError('');try{await auth.signInWithEmailAndPassword(email,password);}catch(error){const m={'auth/invalid-email':'Correo no válido / Invalid email','auth/user-disabled':'Cuenta deshabilitada / Account disabled','auth/user-not-found':'Cuenta no encontrada / Account not found','auth/wrong-password':'Contraseña incorrecta / Incorrect password','auth/invalid-credential':'Correo o contraseña incorrectos / Invalid credentials','auth/too-many-requests':'Demasiados intentos / Too many attempts','auth/operation-not-allowed':'Activa Email/Password en Firebase / Enable Email/Password in Firebase'};showAuthError(m[error.code]||'No se pudo iniciar sesión / Sign-in failed');}});
+    auth.onAuthStateChanged(async user=>{
+      const token=++noteLoadToken;
+      currentUser=user||null;
+      document.getElementById('authPanel').style.display=user?'none':'block';
+      document.getElementById('accountBar').style.display=user?'flex':'none';
+      document.getElementById('appContainer').style.display='none';
+      document.getElementById('accountEmail').textContent=user?user.email:'';
+      if(!user){titleEl.value='';contentEl.value='';return;}
+      try{
+        await initializeUserApp(user,token);
+        if(token===noteLoadToken&&currentUser&&currentUser.uid===user.uid)document.getElementById('appContainer').style.display='block';
+      }catch(error){
+        if(token===noteLoadToken)showAuthError('No se pudieron cargar tus datos. Revisa las reglas de Firestore / Could not load your data. Check Firestore rules.');
+        console.error('Firestore load error:',error);
+      }
+    });
     let currentLang=localStorage.getItem('norbi_lang')||'es';
 
     function setLang(lang) {
@@ -692,7 +714,23 @@
     const contentEl = document.getElementById('noteContent');
     const savedBadge = document.getElementById('savedBadge');
 
-    function initializeUserApp(){titleEl.value=localStorage.getItem(userStorageKey('doc_title'))||'';contentEl.value=localStorage.getItem(userStorageKey('doc_content'))||'';setLang(currentLang);updateWordStats();if(contentEl.value)savedBadge.textContent=I18N[currentLang].savedRecovered;}
+    async function initializeUserApp(user,token){
+      const snapshot=await userNoteRef(user.uid).get();
+      if(token!==noteLoadToken||!currentUser||currentUser.uid!==user.uid)return;
+      if(snapshot.exists){
+        const data=snapshot.data()||{};
+        titleEl.value=typeof data.title==='string'?data.title:'';
+        contentEl.value=typeof data.content==='string'?data.content:'';
+      }else{
+        titleEl.value=localStorage.getItem(userStorageKey('doc_title'))||'';
+        contentEl.value=localStorage.getItem(userStorageKey('doc_content'))||'';
+        if(titleEl.value||contentEl.value)await userNoteRef(user.uid).set({title:titleEl.value,content:contentEl.value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      }
+      if(token!==noteLoadToken||!currentUser||currentUser.uid!==user.uid)return;
+      setLang(currentLang);
+      updateWordStats();
+      savedBadge.textContent=contentEl.value?I18N[currentLang].savedRecovered:I18N[currentLang].savedActive;
+    }
 
     function onNoteInput() {
       saveNote();
@@ -701,9 +739,24 @@
     }
 
     function saveNote() {
-      if(!currentUser)return;localStorage.setItem(userStorageKey('doc_title'),titleEl.value);
-      localStorage.setItem(userStorageKey('doc_content'),contentEl.value);
-      savedBadge.textContent = I18N[currentLang].savedAt + new Date().toLocaleTimeString();
+      if(!currentUser)return;
+      const uid=currentUser.uid;
+      const title=titleEl.value;
+      const content=contentEl.value;
+      localStorage.setItem(userStorageKey('doc_title'),title);
+      localStorage.setItem(userStorageKey('doc_content'),content);
+      savedBadge.textContent=I18N[currentLang].savedAt+new Date().toLocaleTimeString();
+      if(noteSaveTimer)clearTimeout(noteSaveTimer);
+      noteSaveTimer=setTimeout(async()=>{
+        if(!currentUser||currentUser.uid!==uid)return;
+        try{
+          await userNoteRef(uid).set({title,content,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+          if(currentUser&&currentUser.uid===uid)savedBadge.textContent=currentLang==='en'?'Saved to your account':'Guardado en tu cuenta';
+        }catch(error){
+          console.error('Firestore save error:',error);
+          if(currentUser&&currentUser.uid===uid)savedBadge.textContent=currentLang==='en'?'Saved on this device only (cloud sync error)':'Guardado solo en este dispositivo (error de sincronización)';
+        }
+      },500);
     }
 
     function updateWordStats() {
