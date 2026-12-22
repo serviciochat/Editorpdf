@@ -379,7 +379,7 @@
   </header>
 
 
-  <section id="authPanel" class="auth-card" style="display:none"><h2>Iniciar sesión / Sign in</h2><p>Accede con el correo y la contraseña que te proporcionó el administrador.</p><form id="loginForm"><input id="loginEmail" type="email" autocomplete="username" placeholder="Correo electrónico / Email" required><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Contraseña / Password" required><button class="action-btn" type="submit" style="width:100%">Entrar / Sign in</button></form><div id="authError" class="auth-error" role="alert"></div></section>
+  <section id="authPanel" class="auth-card"><h2>Iniciar sesión / Sign in</h2><p>Accede con el correo y la contraseña que te proporcionó el administrador.</p><form id="loginForm"><input id="loginEmail" type="email" autocomplete="username" placeholder="Correo electrónico / Email" required><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Contraseña / Password" required><button class="action-btn" type="submit" style="width:100%">Entrar / Sign in</button></form><div id="authError" class="auth-error" role="alert"></div></section>
   <div id="accountBar" class="account-bar" style="display:none"><span id="accountEmail"></span><button type="button" onclick="signOutUser()">Cerrar sesión / Sign out</button></div>
   <div class="container" id="appContainer" style="display:none">
     <nav class="tabs">
@@ -651,8 +651,15 @@
     };
 
     const firebaseConfig={apiKey:"AIzaSyAbAIiCgPjQF5Oh7xzq57v83YQP9VwDv8",authDomain:"editorpdf-fcf52.firebaseapp.com",projectId:"editorpdf-fcf52",storageBucket:"editorpdf-fcf52.firebasestorage.app",messagingSenderId:"298411575504",appId:"1:298411575504:web:630a5ff91b9ec091b7b6d5"};
-    firebase.initializeApp(firebaseConfig);
-    const auth=firebase.auth();
+    let auth=null;
+    try {
+      if (!window.firebase || !firebase.auth) throw new Error('Firebase Authentication no pudo cargarse');
+      firebase.initializeApp(firebaseConfig);
+      auth=firebase.auth();
+    } catch (error) {
+      showAuthError('No se pudo cargar el acceso. Comprueba tu conexión e inténtalo de nuevo.');
+      console.error('Firebase Auth:', error);
+    }
     let currentUser=null;
     function showAuthError(message){document.getElementById('authError').textContent=message;}
     async function signOutUser(){await auth.signOut();}
@@ -675,7 +682,7 @@
         showAuthError(messages[error.code]||'No se pudo iniciar sesión / Sign-in failed');
       }
     });
-    auth.onAuthStateChanged(user=>{
+    if (auth) auth.onAuthStateChanged(user=>{
       currentUser=user||null;
       document.getElementById('authPanel').style.display=user?'none':'block';
       document.getElementById('accountBar').style.display=user?'flex':'none';
