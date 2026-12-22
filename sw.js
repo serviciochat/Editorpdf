@@ -1,4 +1,4 @@
-const CACHE_NAME = 'editorpdf-offline-v2';
+const CACHE_NAME = 'editorpdf-offline-v3-auth';
 const LOCAL_ASSETS = [
   './',
   './index.html',
