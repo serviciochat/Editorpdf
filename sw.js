@@ -1,4 +1,4 @@
-const CACHE_NAME = 'editorpdf-offline-v3-auth';
+const CACHE_NAME = 'editorpdf-offline-v4-auth-refresh';
 const LOCAL_ASSETS = [
   './',
   './index.html',
@@ -39,6 +39,31 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  const url = new URL(event.request.url);
+  const isAppPage = event.request.mode === 'navigate' ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/sw.js');
+  const isFirebaseSdk = url.hostname === 'www.gstatic.com' &&
+    url.pathname.startsWith('/firebasejs/');
+
+  // Always check the live app and Firebase SDK first so an old PWA cache
+  // cannot keep a stale login page or stale authentication module.
+  if (isAppPage || isFirebaseSdk) {
+    event.respondWith(
+      fetch(event.request).then((response) => {
+        if (response && response.ok && isAppPage && !url.pathname.endsWith('/sw.js')) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      }).catch(() => caches.match(event.request).then((cached) =>
+        cached || caches.match('./index.html')
+      ))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
