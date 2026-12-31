@@ -9,6 +9,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -401,6 +403,7 @@
     <nav class="tabs">
       <button class="tab-btn active" onclick="openTab('nota', this)" data-i18n="tabNota">Nota / PDF</button>
       <button class="tab-btn" onclick="openTab('word', this)" data-i18n="tabWord">Word a PDF</button>
+      <button class="tab-btn" onclick="openTab('pdfword', this)" data-i18n="tabPdfWord">PDF a Word</button>
       <button class="tab-btn" onclick="openTab('img', this)" data-i18n="tabImg">Imágenes a PDF</button>
       <button class="tab-btn" onclick="openTab('merge', this)" data-i18n="tabMerge">Unir PDFs</button>
       <button class="tab-btn" onclick="openTab('compare', this)" data-i18n="tabCompare">Comparar</button>
@@ -451,6 +454,20 @@
         <button class="action-btn" onclick="convertWordToPDF()" data-i18n="btnConvertWord">Convertir y descargar PDF</button>
       </div>
       <div id="wordMsg" class="msg"></div>
+    </section>
+
+    <!-- NUEVA HERRAMIENTA: PDF A WORD -->
+    <section id="tab-pdfword" class="panel">
+      <h2 data-i18n="pdfWordH2">Convertir PDF a Word (.docx)</h2>
+      <p class="desc" data-i18n="pdfWordDesc">Sube un PDF con texto seleccionable y conviértelo en un documento Word descargable.</p>
+      <div class="file-drop">
+        <input type="file" id="pdfWordInput" accept="application/pdf,.pdf" onchange="handlePdfToWordFile(event)" />
+      </div>
+      <div id="pdfWordPreview" class="preview-box" style="display:none;"></div>
+      <div class="btn-row">
+        <button class="action-btn" onclick="convertPdfToWord()" data-i18n="btnConvertPdfWord">Convertir y descargar Word</button>
+      </div>
+      <div id="pdfWordMsg" class="msg"></div>
     </section>
 
     <!-- 3. IMÁGENES A PDF -->
@@ -559,7 +576,7 @@
       es: {
         appTitle: 'Suite de Documentos y Utilidades',
         appSubtitle: '100% local • Guardado automático • Sin audio',
-        tabNota: 'Nota / PDF', tabWord: 'Word a PDF', tabImg: 'Imágenes a PDF',
+        tabNota: 'Nota / PDF', tabWord: 'Word a PDF', tabPdfWord: 'PDF a Word', tabImg: 'Imágenes a PDF',
         tabMerge: 'Unir PDFs', tabCompare: 'Comparar', tabDays: 'Días',
         notaH2: 'Nota / Texto',
         notaDesc: 'Escribe o pega un texto (ej. de WhatsApp). Se guarda solo en tu teléfono, cuenta palabras y te permite buscar frases con la lupa.',
@@ -573,6 +590,15 @@
         wordH2: 'Convertir Word (.docx) a PDF',
         wordDesc: 'Sube un archivo de Word (.docx). La app extrae el texto y lo convierte en un PDF descargable.',
         btnConvertWord: 'Convertir y descargar PDF',
+        pdfWordH2: 'Convertir PDF a Word (.docx)',
+        pdfWordDesc: 'Sube un PDF con texto seleccionable y conviértelo en un documento Word descargable. Los PDF escaneados como imagen necesitan OCR y no se pueden convertir con esta herramienta.',
+        btnConvertPdfWord: 'Convertir y descargar Word',
+        msgPdfWordNeed: 'Primero sube un archivo PDF.',
+        msgPdfWordLoaded: 'PDF cargado. Ya puedes convertirlo.',
+        msgPdfWordReading: 'Leyendo el PDF...',
+        msgPdfWordNoText: 'Este PDF no contiene texto seleccionable. Si es un documento escaneado, necesita OCR.',
+        msgPdfWordDone: 'Documento Word descargado.',
+        msgPdfWordErr: 'No se pudo leer o convertir este PDF.'
         imgH2: 'Imágenes a PDF',
         imgDesc: 'Selecciona varias imágenes, ordénalas como quieras y conviértelas en un solo archivo PDF.',
         lblOrient: 'Orientación de página:', optPortrait: 'Vertical', optLandscape: 'Horizontal',
@@ -613,7 +639,7 @@
       en: {
         appTitle: 'Document & Utility Suite',
         appSubtitle: '100% local • Auto-save • No audio',
-        tabNota: 'Note / PDF', tabWord: 'Word to PDF', tabImg: 'Images to PDF',
+        tabNota: 'Note / PDF', tabWord: 'Word to PDF', tabPdfWord: 'PDF to Word', tabImg: 'Images to PDF',
         tabMerge: 'Merge PDFs', tabCompare: 'Compare', tabDays: 'Days',
         notaH2: 'Note / Text',
         notaDesc: 'Type or paste text (e.g. from WhatsApp). It auto-saves on your device, counts words, and lets you search phrases.',
@@ -627,6 +653,15 @@
         wordH2: 'Convert Word (.docx) to PDF',
         wordDesc: 'Upload a Word (.docx) file. The app extracts the text and converts it into a downloadable PDF.',
         btnConvertWord: 'Convert & download PDF',
+        pdfWordH2: 'Convert PDF to Word (.docx)',
+        pdfWordDesc: 'Upload a PDF with selectable text and convert it into a downloadable Word document. Scanned image PDFs require OCR and cannot be converted by this tool.',
+        btnConvertPdfWord: 'Convert & download Word',
+        msgPdfWordNeed: 'Upload a PDF file first.',
+        msgPdfWordLoaded: 'PDF loaded. You can convert it now.',
+        msgPdfWordReading: 'Reading the PDF...',
+        msgPdfWordNoText: 'This PDF has no selectable text. Scanned documents require OCR.',
+        msgPdfWordDone: 'Word document downloaded.',
+        msgPdfWordErr: 'The PDF could not be read or converted.'
         imgH2: 'Images to PDF',
         imgDesc: 'Select multiple images, reorder them, and convert them into a single PDF file.',
         lblOrient: 'Page orientation:', optPortrait: 'Portrait', optLandscape: 'Landscape',
@@ -887,6 +922,88 @@
       });
       doc.save(sanitizeFilename(wordFileName) + '.pdf');
       showMsg('wordMsg', dict.msgPdfDone);
+    }
+
+    let pdfToWordFile = null;
+
+    async function handlePdfToWordFile(event) {
+      const file = event.target.files && event.target.files[0];
+      const preview = document.getElementById('pdfWordPreview');
+      const dict = I18N[currentLang];
+      pdfToWordFile = file || null;
+      preview.style.display = file ? 'block' : 'none';
+      preview.textContent = file ? file.name : '';
+      showMsg('pdfWordMsg', file ? dict.msgPdfWordLoaded : '');
+    }
+
+    async function convertPdfToWord() {
+      const dict = I18N[currentLang];
+      if (!pdfToWordFile) return showMsg('pdfWordMsg', dict.msgPdfWordNeed);
+      if (!window.pdfjsLib || !window.docx) return showMsg('pdfWordMsg', dict.msgPdfWordErr);
+
+      showMsg('pdfWordMsg', dict.msgPdfWordReading);
+      try {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        const pdfData = await pdfToWordFile.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: pdfData }).promise;
+        const paragraphs = [];
+        let extractedAnyText = false;
+
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+          const page = await pdf.getPage(pageNumber);
+          const content = await page.getTextContent();
+          const items = content.items
+            .filter(item => item.str && item.str.trim())
+            .map(item => ({
+              text: item.str.trim(),
+              x: item.transform[4],
+              y: item.transform[5]
+            }))
+            .sort((a, b) => Math.abs(b.y - a.y) > 2 ? b.y - a.y : a.x - b.x);
+
+          const lines = [];
+          for (const item of items) {
+            let line = lines.find(entry => Math.abs(entry.y - item.y) <= 2);
+            if (!line) {
+              line = { y: item.y, parts: [] };
+              lines.push(line);
+            }
+            line.parts.push(item);
+          }
+
+          lines.sort((a, b) => b.y - a.y);
+          const pageLines = lines.map(line =>
+            line.parts.sort((a, b) => a.x - b.x).map(item => item.text).join(' ')
+          ).filter(Boolean);
+
+          if (pageLines.length) extractedAnyText = true;
+          paragraphs.push(new window.docx.Paragraph({
+            pageBreakBefore: pageNumber > 1,
+            children: pageLines.length
+              ? pageLines.map((line, index) => new window.docx.TextRun({ text: line, breakLine: index > 0 }))
+              : [new window.docx.TextRun({ text: '' })]
+          }));
+        }
+
+        if (!extractedAnyText) return showMsg('pdfWordMsg', dict.msgPdfWordNoText);
+
+        const document = new window.docx.Document({
+          sections: [{ children: paragraphs }]
+        });
+        const blob = await window.docx.Packer.toBlob(document);
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = (pdfToWordFile.name.replace(/\.pdf$/i, '') || 'documento') + '.docx';
+        anchor.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showMsg('pdfWordMsg', dict.msgPdfWordDone);
+      } catch (error) {
+        console.error('PDF a Word:', error);
+        showMsg('pdfWordMsg', dict.msgPdfWordErr);
+      }
     }
 
     let imageFiles = [];
