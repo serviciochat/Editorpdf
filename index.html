@@ -1263,34 +1263,17 @@
       authMessage.textContent = '';
       loginButton.disabled = true;
       loginButton.textContent = 'Verificando...';
-      let timeoutId;
       try {
-        const loginAttempt = signInWithEmailAndPassword(
-          auth,
-          document.getElementById('loginEmail').value.trim(),
-          document.getElementById('loginPassword').value
-        );
-        await Promise.race([
-          loginAttempt,
-          new Promise((_, reject) => {
-            timeoutId = setTimeout(() => {
-              const error = new Error('La conexión con Firebase no respondió a tiempo.');
-              error.code = 'auth/timeout';
-              reject(error);
-            }, 15000);
-          })
-        ]);
+        await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
       } catch (error) {
         const messages = {
           'auth/invalid-credential': 'Correo o contraseña incorrectos.',
           'auth/user-disabled': 'Esta cuenta está desactivada. Contacta al administrador.',
           'auth/too-many-requests': 'Demasiados intentos. Espera un momento y vuelve a intentarlo.',
-          'auth/network-request-failed': 'No hay conexión con Firebase. Comprueba Internet e inténtalo de nuevo.',
-          'auth/timeout': 'Firebase no está respondiendo. Comprueba la conexión e inténtalo de nuevo. Si continúa, hay que revisar la configuración de Firebase.'
+          'auth/network-request-failed': 'No hay conexión. Comprueba Internet e inténtalo de nuevo.'
         };
-        authMessage.textContent = messages[error.code] || 'No se pudo iniciar sesión: ' + (error.message || 'error desconocido');
+        authMessage.textContent = messages[error.code] || 'No se pudo iniciar sesión. Revisa los datos e inténtalo otra vez.';
       } finally {
-        clearTimeout(timeoutId);
         loginButton.disabled = false;
         loginButton.textContent = 'Iniciar sesión';
       }
