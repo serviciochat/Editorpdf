@@ -989,10 +989,10 @@
 
         if (!extractedAnyText) return showMsg('pdfWordMsg', dict.msgPdfWordNoText);
 
-        const document = new window.docx.Document({
+        const docxDocument = new window.docx.Document({
           sections: [{ children: paragraphs }]
         });
-        const blob = await window.docx.Packer.toBlob(document);
+        const blob = await window.docx.Packer.toBlob(docxDocument);
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
         anchor.href = url;
